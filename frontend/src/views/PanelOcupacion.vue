@@ -23,7 +23,10 @@ async function refrescar() {
       obtenerEventosRecientes(20),
     ])
     cupos.value = nuevosCupos
-    eventos.value = nuevosEventos
+    // Los intentos negados no se muestran: el panel resume lo que de verdad pasó.
+    eventos.value = nuevosEventos.filter(
+      (e) => e.tipo !== 'INGRESO_DENEGADO' && e.tipo !== 'SALIDA_DENEGADA',
+    )
     actualizadoEn.value = new Date().toLocaleTimeString('es-CO')
     error.value = ''
   } catch (e) {

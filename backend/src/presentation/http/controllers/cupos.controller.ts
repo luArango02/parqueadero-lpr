@@ -1,13 +1,31 @@
-import { Controller, Get } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseEnumPipe,
+  Put,
+  UseInterceptors,
+} from '@nestjs/common';
 import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import type { SesionUsuario } from '../../../application/auth/emisor-token';
+import {
+  AjustarCupoUseCase,
+  ResultadoCupo,
+} from '../../../application/espacios/ajustar-cupo.use-case';
 import { ConsultarCuposUseCase } from '../../../application/espacios/consultar-cupos.use-case';
 import { ConsultarDisponibilidadUseCase } from '../../../application/espacios/consultar-disponibilidad.use-case';
 import { CupoPorTipo, CupoPorZona } from '../../../domain/espacios/cupos';
+import { NotificarOcupacionInterceptor } from '../../../infrastructure/tiempo-real/notificar-ocupacion.interceptor';
+import type { TipoVehiculo } from '../../../domain/vehiculos/placa';
+import { Autenticado } from '../auth/autenticado.decorator';
+import { UsuarioActual } from '../auth/usuario-actual.decorator';
+import { AjustarCupoDto } from '../dto/ajustar-cupo.dto';
 import { ErrorHttpDto } from '../docs/respuestas/error-http.dto';
 import {
   CupoPorTipoRespuestaDto,
@@ -20,6 +38,7 @@ export class CuposController {
   constructor(
     private readonly consultarCupos: ConsultarCuposUseCase,
     private readonly consultarDisponibilidad: ConsultarDisponibilidadUseCase,
+    private readonly ajustarCupo: AjustarCupoUseCase,
   ) {}
 
   @Get('cupos')
@@ -58,5 +77,22 @@ export class CuposController {
   })
   disponibilidad(): Promise<CupoPorZona[]> {
     return this.consultarDisponibilidad.ejecutar();
+  }
+
+  // Cada espacio creado o retirado queda en la auditoría con el administrador (repositorio de espacios).
+  @Put('cupos/:tipo')
+  @Autenticado('ADMINISTRADOR')
+  @UseInterceptors(NotificarOcupacionInterceptor)
+  @ApiOperation({
+    summary: 'Ajustar el cupo de un tipo de vehículo (solo administrador)',
+    description:
+      'Subir el cupo rehabilita espacios fuera de servicio y crea los que falten; bajarlo pone fuera de servicio espacios libres. Nunca retira un espacio ocupado (409).',
+  })
+  ajustar(
+    @Param('tipo', new ParseEnumPipe(['CARRO', 'MOTO'])) tipo: TipoVehiculo,
+    @Body() dto: AjustarCupoDto,
+    @UsuarioActual() sesion: SesionUsuario,
+  ): Promise<ResultadoCupo> {
+    return this.ajustarCupo.ejecutar({ tipo, total: dto.total }, sesion.sub);
   }
 }

@@ -95,6 +95,7 @@ de desarrollo ni sobre producción.
 | `GET /api/auth/profile` | Cualquier usuario autenticado |
 | `GET /api/usuarios`, `POST /api/usuarios`, `PATCH /api/usuarios/{id}` | Solo `ADMINISTRADOR` |
 | `POST/PATCH /api/tarifas`, `POST/PATCH /api/espacios` | Solo `ADMINISTRADOR`; cada cambio queda en `auditoria` |
+| `PUT /api/cupos/{tipo}` (CARRO o MOTO) | Solo `ADMINISTRADOR`: ajusta el cupo creando, habilitando o poniendo fuera de servicio espacios libres |
 
 Las claves se guardan con bcrypt y cada creación o modificación de usuarios queda en la tabla `auditoria`.
 

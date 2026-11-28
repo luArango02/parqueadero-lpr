@@ -179,4 +179,17 @@ describe('API (e2e)', () => {
       .send({ placa: 'GHI789' })
       .expect(401);
   });
+
+  it('ajustar cupos es solo del administrador: 401 sin token y 403 para operador', async () => {
+    await request(app.getHttpServer())
+      .put('/api/cupos/CARRO')
+      .send({ total: 12 })
+      .expect(401);
+    const token = await tokenDe('OPERADOR');
+    await request(app.getHttpServer())
+      .put('/api/cupos/CARRO')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ total: 12 })
+      .expect(403);
+  });
 });

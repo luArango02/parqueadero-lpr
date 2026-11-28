@@ -14,10 +14,11 @@ const ETIQUETA = { CARRO: 'Carros', MOTO: 'Motos' } as const
 
 async function cargar() {
   try {
-    lineas.value = (await obtenerCupos()).map(({ tipo, disponibles, total }) => ({
+    // El total que ve el operador son los espacios en servicio: los fuera de servicio no cuentan.
+    lineas.value = (await obtenerCupos()).map(({ tipo, disponibles, ocupados }) => ({
       tipo,
       disponibles,
-      total,
+      total: disponibles + ocupados,
     }))
   } catch {
     // Si falla, la pantalla del carril sigue sirviendo; los cupos se reintentan con el próximo evento.
@@ -29,7 +30,7 @@ alEvento('ocupacion:actualizada', (ocupacion) => {
   lineas.value = (['CARRO', 'MOTO'] as const).map((tipo) => ({
     tipo,
     disponibles: ocupacion.porTipo[tipo].disponibles,
-    total: ocupacion.porTipo[tipo].total,
+    total: ocupacion.porTipo[tipo].disponibles + ocupacion.porTipo[tipo].ocupados,
   }))
 })
 alReconectar(cargar)
@@ -37,20 +38,47 @@ onMounted(cargar)
 </script>
 
 <template>
-  <p v-if="lineas.length" class="cupos">
-    <span v-for="linea in lineas" :key="linea.tipo">
-      {{ ETIQUETA[linea.tipo] }}: {{ linea.disponibles }} libres de {{ linea.total }}
-      <strong v-if="linea.disponibles === 0" class="error">LLENO</strong>
-    </span>
-  </p>
+  <div v-if="lineas.length" class="cupos">
+    <div v-for="linea in lineas" :key="linea.tipo" class="cupo" :class="{ lleno: linea.disponibles === 0 }">
+      <span class="nombre">{{ ETIQUETA[linea.tipo] }}</span>
+      <span class="numero">{{ linea.disponibles }}<small> / {{ linea.total }}</small></span>
+      <span class="estado">{{ linea.disponibles === 0 ? 'LLENO' : 'libres' }}</span>
+    </div>
+  </div>
 </template>
 
 <style scoped>
 .cupos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.cupo {
   display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  margin: 0 0 12px;
-  color: #495057;
+  flex-direction: column;
+  padding: 12px 14px;
+  border-radius: var(--radio);
+  background: var(--ok-fondo);
+  color: #0f5223;
+}
+.cupo.lleno {
+  background: var(--peligro-fondo);
+  color: #8e1b1b;
+}
+.nombre {
+  font-size: 13px;
+  font-weight: 600;
+}
+.numero {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.numero small {
+  font-size: 16px;
+  font-weight: 500;
+}
+.estado {
+  font-size: 13px;
 }
 </style>
