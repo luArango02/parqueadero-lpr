@@ -1,4 +1,3 @@
-
 import { Module } from '@nestjs/common';
 import { RegistrarPagoEfectivoUseCase } from './application/pagos/registrar-pago-efectivo.use-case';
 import { PAGO_REPOSITORY } from './application/pagos/pago.repository';

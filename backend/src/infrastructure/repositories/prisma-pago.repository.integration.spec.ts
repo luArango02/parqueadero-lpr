@@ -1,4 +1,3 @@
-
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
@@ -7,16 +6,13 @@ import { PrismaService } from '../database/prisma.service';
 
 describe('PrismaPagoRepository (integración PostgreSQL)', () => {
   const prisma = new PrismaClient();
-  const repositorio = new PrismaPagoRepository(
-    prisma as PrismaService,
-  );
+  const repositorio = new PrismaPagoRepository(prisma as PrismaService);
 
   const prefijo = `ACT023-${randomUUID()}`;
   const usuarioId = randomUUID();
   const sedeId = randomUUID();
   const vehiculoIds: string[] = [];
   const cobroIds: string[] = [];
-  const pagoIds: string[] = [];
   const tarifaId = randomUUID();
 
   let consecutivo = 0;
@@ -68,9 +64,7 @@ describe('PrismaPagoRepository (integración PostgreSQL)', () => {
     const nombreBase = new URL(url).pathname.slice(1);
 
     if (nombreBase !== 'parqueadero_lpr_test') {
-      throw new Error(
-        `Prueba bloqueada: la base actual es "${nombreBase}".`,
-      );
+      throw new Error(`Prueba bloqueada: la base actual es "${nombreBase}".`);
     }
 
     await prisma.$connect();
@@ -223,9 +217,7 @@ describe('PrismaPagoRepository (integración PostgreSQL)', () => {
       }),
     ).rejects.toBeInstanceOf(ConflictException);
 
-    expect(
-      await prisma.pago.count({ where: { cobroId: segundo.id } }),
-    ).toBe(0);
+    expect(await prisma.pago.count({ where: { cobroId: segundo.id } })).toBe(0);
   });
 
   it('rechaza pagar dos veces el mismo cobro con referencias diferentes', async () => {
@@ -245,9 +237,7 @@ describe('PrismaPagoRepository (integración PostgreSQL)', () => {
       }),
     ).rejects.toBeInstanceOf(ConflictException);
 
-    expect(
-      await prisma.pago.count({ where: { cobroId: cobro.id } }),
-    ).toBe(1);
+    expect(await prisma.pago.count({ where: { cobroId: cobro.id } })).toBe(1);
   });
 
   it.each(['ANULADO', 'VENCIDO'] as const)(
@@ -263,9 +253,7 @@ describe('PrismaPagoRepository (integración PostgreSQL)', () => {
         }),
       ).rejects.toBeInstanceOf(ConflictException);
 
-      expect(
-        await prisma.pago.count({ where: { cobroId: cobro.id } }),
-      ).toBe(0);
+      expect(await prisma.pago.count({ where: { cobroId: cobro.id } })).toBe(0);
     },
   );
 
@@ -331,8 +319,6 @@ describe('PrismaPagoRepository (integración PostgreSQL)', () => {
     });
 
     expect(cobroActualizado.estado).toBe('PENDIENTE');
-    expect(
-      await prisma.pago.count({ where: { cobroId: cobro.id } }),
-    ).toBe(0);
+    expect(await prisma.pago.count({ where: { cobroId: cobro.id } })).toBe(0);
   });
 });

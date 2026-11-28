@@ -36,9 +36,7 @@ describe('PrismaSalidaRepositorio - integración ACT-020', () => {
     const url = process.env.DATABASE_URL;
 
     if (!url) {
-      throw new Error(
-        'ACT-020 requiere DATABASE_URL para la base de pruebas',
-      );
+      throw new Error('ACT-020 requiere DATABASE_URL para la base de pruebas');
     }
 
     const destino = new URL(url);
@@ -178,8 +176,7 @@ describe('PrismaSalidaRepositorio - integración ACT-020', () => {
   });
 
   it('no genera cobros para una motocicleta', async () => {
-    const placaMoto =
-      `M${randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
+    const placaMoto = `M${randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
 
     await repositorio.garantizarCobrosPorCambioDeDia(
       datos({

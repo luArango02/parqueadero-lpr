@@ -1,4 +1,3 @@
-
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { JwtModule, JwtService } from '@nestjs/jwt';
@@ -116,7 +115,7 @@ describe('PagosController (E2E - seguridad)', () => {
       .send(solicitud)
       .expect(200);
 
-    expect(respuesta.body.estadoCobro).toBe('PAGADO');
+    expect(respuesta.body).toMatchObject({ estadoCobro: 'PAGADO' });
 
     expect(registrarPago).toHaveBeenCalledWith({
       cobroId,

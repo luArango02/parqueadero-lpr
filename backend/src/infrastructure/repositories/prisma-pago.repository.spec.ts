@@ -1,4 +1,3 @@
-
 import { ConflictException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaPagoRepository } from './prisma-pago.repository';
@@ -6,18 +5,15 @@ import { PrismaService } from '../database/prisma.service';
 
 describe('PrismaPagoRepository - reintentos de concurrencia', () => {
   it('responde 409 después de tres errores P2034', async () => {
-    const errorConcurrencia =
-      new Prisma.PrismaClientKnownRequestError(
-        'Conflicto de concurrencia simulado',
-        {
-          code: 'P2034',
-          clientVersion: '6.19.3',
-        },
-      );
+    const errorConcurrencia = new Prisma.PrismaClientKnownRequestError(
+      'Conflicto de concurrencia simulado',
+      {
+        code: 'P2034',
+        clientVersion: '6.19.3',
+      },
+    );
 
-    const transaccion = jest
-      .fn()
-      .mockRejectedValue(errorConcurrencia);
+    const transaccion = jest.fn().mockRejectedValue(errorConcurrencia);
 
     const prismaFalso = {
       $transaction: transaccion,

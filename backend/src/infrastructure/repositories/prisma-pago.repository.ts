@@ -1,4 +1,3 @@
-
 import {
   ConflictException,
   Injectable,
@@ -81,9 +80,7 @@ export class PrismaPagoRepository implements PagoRepository {
         }
 
         if (cobro.pago) {
-          throw new ConflictException(
-            'El cobro ya tiene un pago registrado.',
-          );
+          throw new ConflictException('El cobro ya tiene un pago registrado.');
         }
 
         if (cobro.estado !== 'PENDIENTE') {
@@ -103,9 +100,7 @@ export class PrismaPagoRepository implements PagoRepository {
         });
 
         if (actualizado.count !== 1) {
-          throw new ConflictException(
-            'El cobro ya no se encuentra pendiente.',
-          );
+          throw new ConflictException('El cobro ya no se encuentra pendiente.');
         }
 
         const pago = await tx.pago.create({

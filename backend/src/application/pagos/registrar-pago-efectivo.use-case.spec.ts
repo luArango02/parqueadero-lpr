@@ -1,4 +1,3 @@
-
 import { RegistrarPagoEfectivoUseCase } from './registrar-pago-efectivo.use-case';
 import type {
   PagoRegistrado,
@@ -9,6 +8,10 @@ import type {
 describe('RegistrarPagoEfectivoUseCase', () => {
   let casoDeUso: RegistrarPagoEfectivoUseCase;
   let repositorio: jest.Mocked<PagoRepository>;
+  // Referencia propia al mock: evita pasar un método suelto a expect (regla unbound-method).
+  let registrarEfectivo: jest.MockedFunction<
+    PagoRepository['registrarEfectivo']
+  >;
 
   const solicitud: SolicitudRegistroPago = {
     cobroId: '550e8400-e29b-41d4-a716-446655440000',
@@ -28,9 +31,8 @@ describe('RegistrarPagoEfectivoUseCase', () => {
   };
 
   beforeEach(() => {
-    repositorio = {
-      registrarEfectivo: jest.fn(),
-    };
+    registrarEfectivo = jest.fn();
+    repositorio = { registrarEfectivo };
 
     casoDeUso = new RegistrarPagoEfectivoUseCase(repositorio);
   });
@@ -40,8 +42,8 @@ describe('RegistrarPagoEfectivoUseCase', () => {
 
     const resultado = await casoDeUso.ejecutar(solicitud);
 
-    expect(repositorio.registrarEfectivo).toHaveBeenCalledTimes(1);
-    expect(repositorio.registrarEfectivo).toHaveBeenCalledWith(solicitud);
+    expect(registrarEfectivo).toHaveBeenCalledTimes(1);
+    expect(registrarEfectivo).toHaveBeenCalledWith(solicitud);
     expect(resultado).toEqual(pago);
   });
 
@@ -60,7 +62,7 @@ describe('RegistrarPagoEfectivoUseCase', () => {
 
     await casoDeUso.ejecutar(solicitud);
 
-    expect(repositorio.registrarEfectivo).toHaveBeenCalledWith(
+    expect(registrarEfectivo).toHaveBeenCalledWith(
       expect.objectContaining({
         referencia: 'EFECTIVO-CAJA-000123',
       }),

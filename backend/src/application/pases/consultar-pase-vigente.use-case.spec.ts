@@ -22,9 +22,7 @@ describe('ConsultarPaseVigenteUseCase', () => {
   let reloj: Reloj;
   let casoDeUso: ConsultarPaseVigenteUseCase;
 
-  const crearCobro = (
-    estado: CobroDelDia['estado'],
-  ): CobroDelDia => ({
+  const crearCobro = (estado: CobroDelDia['estado']): CobroDelDia => ({
     id: 'cobro-1',
     valor: 8000,
     franja: 'DIURNA',
@@ -39,9 +37,7 @@ describe('ConsultarPaseVigenteUseCase', () => {
     };
 
     reloj = {
-      ahora: jest.fn().mockReturnValue(
-        new Date('2026-11-23T15:00:00Z'),
-      ),
+      ahora: jest.fn().mockReturnValue(new Date('2026-11-23T15:00:00Z')),
     };
 
     casoDeUso = new ConsultarPaseVigenteUseCase(
@@ -51,9 +47,7 @@ describe('ConsultarPaseVigenteUseCase', () => {
   });
 
   it('reconoce un pase pagado del día operativo actual', async () => {
-    repositorio.cobroDelDia.mockResolvedValue(
-      crearCobro('PAGADO'),
-    );
+    repositorio.cobroDelDia.mockResolvedValue(crearCobro('PAGADO'));
 
     const resultado = await casoDeUso.ejecutar('abc123');
 
@@ -75,9 +69,7 @@ describe('ConsultarPaseVigenteUseCase', () => {
   });
 
   it('no considera vigente un cobro pendiente', async () => {
-    repositorio.cobroDelDia.mockResolvedValue(
-      crearCobro('PENDIENTE'),
-    );
+    repositorio.cobroDelDia.mockResolvedValue(crearCobro('PENDIENTE'));
 
     const resultado = await casoDeUso.ejecutar('ABC123');
 
@@ -88,9 +80,7 @@ describe('ConsultarPaseVigenteUseCase', () => {
   it.each(['ANULADO', 'VENCIDO'] as const)(
     'no considera vigente un cobro %s',
     async (estado) => {
-      repositorio.cobroDelDia.mockResolvedValue(
-        crearCobro(estado),
-      );
+      repositorio.cobroDelDia.mockResolvedValue(crearCobro(estado));
 
       const resultado = await casoDeUso.ejecutar('ABC123');
 
@@ -111,9 +101,9 @@ describe('ConsultarPaseVigenteUseCase', () => {
   });
 
   it('antes de las 06:00 consulta el día operativo anterior', async () => {
-    jest.spyOn(reloj, 'ahora').mockReturnValue(
-      new Date('2026-11-24T10:59:00Z'),
-    );
+    jest
+      .spyOn(reloj, 'ahora')
+      .mockReturnValue(new Date('2026-11-24T10:59:00Z'));
 
     await casoDeUso.ejecutar('ABC123');
 
@@ -125,9 +115,9 @@ describe('ConsultarPaseVigenteUseCase', () => {
   });
 
   it('a las 06:00 consulta el nuevo día operativo', async () => {
-    jest.spyOn(reloj, 'ahora').mockReturnValue(
-      new Date('2026-11-24T11:00:00Z'),
-    );
+    jest
+      .spyOn(reloj, 'ahora')
+      .mockReturnValue(new Date('2026-11-24T11:00:00Z'));
 
     await casoDeUso.ejecutar('ABC123');
 
