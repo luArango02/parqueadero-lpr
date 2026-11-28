@@ -8,35 +8,40 @@ defineProps<{
 
 <template>
   <div class="estado" :class="estado?.toLowerCase()" data-testid="barrera">
-    {{ estado ? `Barrera ${estado.toLowerCase()}` : 'Esperando vehículo' }}
+    <span class="titulo">
+      {{ estado ? `Barrera ${estado.toLowerCase()}` : 'Esperando vehículo' }}
+    </span>
     <small v-if="detalle" class="detalle">{{ detalle }}</small>
   </div>
 </template>
 
 <style scoped>
 .estado {
-  padding: 16px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 20px;
-  font-weight: bold;
+  padding: 24px 16px;
+  border: 2px solid var(--borde);
+  border-radius: var(--radio);
   text-align: center;
-  background: #f2f2f2;
+  background: var(--superficie);
+  color: var(--texto-suave);
+}
+.titulo {
+  display: block;
+  font-size: 26px;
+  font-weight: 700;
 }
 .detalle {
   display: block;
-  margin-top: 4px;
-  font-size: 14px;
-  font-weight: normal;
+  margin-top: 6px;
+  font-size: 15px;
 }
 .abierta {
-  background: #d4edda;
-  border-color: #28a745;
-  color: #155724;
+  background: var(--ok-fondo);
+  border-color: var(--ok);
+  color: #0f5223;
 }
 .cerrada {
-  background: #f8d7da;
-  border-color: #dc3545;
-  color: #721c24;
+  background: var(--peligro-fondo);
+  border-color: var(--peligro);
+  color: #8e1b1b;
 }
 </style>

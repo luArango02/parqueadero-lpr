@@ -12,54 +12,57 @@ const tipo = ref<'CARRO' | 'MOTO'>('CARRO')
 
 function confirmar() {
   if (!placa.value.trim()) return
-  emit('confirmar', placa.value, props.pedirTipo ? tipo.value : undefined)
+  emit('confirmar', placa.value.trim().toUpperCase(), props.pedirTipo ? tipo.value : undefined)
 }
 </script>
 
 <template>
   <div class="correccion">
-    <strong>Validación manual</strong>
+    <strong>La cámara no está segura de la placa</strong>
+    <p class="ayuda">Mire el vehículo, corrija la placa si hace falta y confírmela.</p>
     <p v-if="!usuarioActual">
-      Para confirmar la placa,
+      Para confirmar,
       <RouterLink :to="{ path: '/login', query: { volver: route.fullPath } }">
         inicie sesión como operador</RouterLink
       >.
     </p>
     <form v-else @submit.prevent="confirmar">
-      <label>
+      <label class="campo">
         Placa correcta
-        <input v-model="placa" maxlength="8" />
+        <input v-model="placa" maxlength="8" class="placa" />
       </label>
-      <label v-if="pedirTipo">
-        Tipo
+      <label v-if="pedirTipo" class="campo">
+        Tipo de vehículo
         <select v-model="tipo">
-          <option value="CARRO">CARRO</option>
-          <option value="MOTO">MOTO</option>
+          <option value="CARRO">Carro</option>
+          <option value="MOTO">Moto</option>
         </select>
       </label>
-      <button type="submit" :disabled="enviando">Confirmar lectura manual</button>
+      <button type="submit" class="boton-primario" :disabled="enviando">Confirmar placa</button>
     </form>
   </div>
 </template>
 
 <style scoped>
 .correccion {
-  border: 1px solid #ffc107;
-  background: #fff8e1;
-  border-radius: 4px;
-  padding: 8px 16px;
-  margin-top: 12px;
+  border: 1px solid #e0c35c;
+  background: var(--aviso-fondo);
+  color: #4d3d00;
+  border-radius: var(--radio);
+  padding: 14px 16px;
+  margin-top: 16px;
 }
 form {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   align-items: flex-end;
-  margin-top: 8px;
+  margin-top: 10px;
 }
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.placa {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  width: 140px;
 }
 </style>
