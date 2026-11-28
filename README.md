@@ -162,11 +162,16 @@ Restricciones importantes que garantiza la base de datos:
 
 ```bash
 cd backend
-npm test                   # pruebas unitarias
+npm test                   # todas las pruebas de Jest (algunas necesitan PostgreSQL)
+npm run test:unit          # solo las que no necesitan base de datos (las que corre el CI)
 npm run test:e2e           # pruebas de punta a punta
 npm run test:integracion   # integración con PostgreSQL de pruebas (ver abajo)
 npm run lint               # revisión de estilo
 ```
+
+### Integración continua
+
+En cada pull request hacia `develop` o `main`, GitHub Actions (`.github/workflows/ci.yml`) corre el lint, la compilación, `test:unit` y `test:e2e` del backend, y el build y las pruebas del frontend. El PR debe quedar en verde antes del merge. Las pruebas que necesitan PostgreSQL real se corren en local con Docker.
 
 ### Pruebas de integración
 
