@@ -79,7 +79,7 @@ export function obtenerEventosRecientes(limite = 20): Promise<EventoReciente[]> 
 }
 
 // Peticiones de administración: llevan el token y, si el token venció (401), se cierra la sesión.
-async function conToken<T>(metodo: 'GET' | 'POST' | 'PATCH', ruta: string, cuerpo?: unknown): Promise<T> {
+async function conToken<T>(metodo: 'GET' | 'POST' | 'PATCH' | 'PUT', ruta: string, cuerpo?: unknown): Promise<T> {
   const token = tokenActual()
   const respuesta = await fetch(`/api${ruta}`, {
     method: metodo,
@@ -152,3 +152,16 @@ export function registrarSalidaManual(placa: string): Promise<ResultadoSalida> {
 export function registrarPagoEfectivo(cobroId: string, referencia: string): Promise<unknown> {
   return conToken('POST', '/pagos/efectivo', { cobroId, referencia })
 }
+
+export interface ResultadoCupo {
+  tipo: 'CARRO' | 'MOTO'
+  total: number
+  habilitados: string[]
+  creados: string[]
+  retirados: string[]
+}
+
+export function ajustarCupo(tipo: 'CARRO' | 'MOTO', total: number): Promise<ResultadoCupo> {
+  return conToken('PUT', `/cupos/${tipo}`, { total })
+}
+

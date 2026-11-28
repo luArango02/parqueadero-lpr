@@ -52,3 +52,22 @@ describe('agruparPorTipo', () => {
     expect(agruparPorTipo([tarifa('CARRO', 'DIURNA', '8000.00')])).toEqual([])
   })
 })
+
+import { resumenAjuste } from '../src/admin/cupos'
+
+describe('resumenAjuste', () => {
+  it('dice qué espacios se crearon, habilitaron o retiraron', () => {
+    expect(
+      resumenAjuste({ total: 12, habilitados: ['A-11'], creados: ['A-12'], retirados: [] }),
+    ).toBe('Cupo actualizado a 12: se crearon A-12; se habilitaron A-11.')
+    expect(resumenAjuste({ total: 8, habilitados: [], creados: [], retirados: ['A-10', 'A-09'] })).toBe(
+      'Cupo actualizado a 8: quedaron fuera de servicio A-10, A-09.',
+    )
+  })
+
+  it('avisa cuando el cupo no cambió', () => {
+    expect(resumenAjuste({ total: 10, habilitados: [], creados: [], retirados: [] })).toBe(
+      'El cupo ya era 10; no hubo cambios.',
+    )
+  })
+})
