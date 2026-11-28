@@ -1,58 +1,24 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import CorreccionManual from '../components/CorreccionManual.vue'
 import FormularioLectura from '../components/FormularioLectura.vue'
 import IndicadorBarrera from '../components/IndicadorBarrera.vue'
 import ResumenCupos from '../components/ResumenCupos.vue'
 import { pideTipoVehiculo, requiereValidacionManual } from '../carril/lectura'
 import { registrarIngreso, registrarIngresoManual, type ResultadoIngreso } from '../services/api'
-import { CARRIL_SIN_LECTURAS, aplicarBarrera, type EstadoCarril } from '../tiempoReal/barrera'
-import { useTiempoReal } from '../tiempoReal/useTiempoReal'
+import { useCarril } from '../carril/useCarril'
 
-const enviando = ref(false)
-const error = ref('')
-const resultado = ref<ResultadoIngreso | null>(null)
-// Cambia con cada lectura para que el recuadro de corrección se reinicie.
-const lecturas = ref(0)
-const barrera = ref<EstadoCarril>(CARRIL_SIN_LECTURAS)
-const detalleBarrera = computed(() =>
-  barrera.value.placa ? `${barrera.value.placa} · ${barrera.value.motivo}` : '',
-)
+const { enviando, error, resultado, lecturas, barrera, detalleBarrera, enviar } =
+  useCarril<ResultadoIngreso>('ENTRADA')
 
-const { alEvento } = useTiempoReal()
-alEvento('barrera:actualizada', (evento) => {
-  barrera.value = aplicarBarrera(barrera.value, evento, 'ENTRADA')
-})
-
-function mostrar(respuesta: ResultadoIngreso) {
-  resultado.value = respuesta
-  lecturas.value += 1
-  barrera.value = {
-    estado: respuesta.barrera,
-    placa: respuesta.placa,
-    motivo: respuesta.motivo,
-    ocurridoEn: new Date().toISOString(),
-  }
-}
-
-async function enviar(peticion: () => Promise<ResultadoIngreso>) {
-  enviando.value = true
-  error.value = ''
-  try {
-    mostrar(await peticion())
-  } catch (e) {
-    error.value = e instanceof Error ? e.message : 'No se pudo registrar el ingreso'
-  } finally {
-    enviando.value = false
-  }
-}
+const ERROR = 'No se pudo registrar el ingreso'
 
 function registrar(placa: string, confianza: number) {
-  return enviar(() => registrarIngreso(placa, confianza))
+  return enviar(() => registrarIngreso(placa, confianza), ERROR)
 }
 
 function confirmarManual(placa: string, tipo?: 'CARRO' | 'MOTO') {
-  return enviar(() => registrarIngresoManual(placa, tipo))
+  return enviar(() => registrarIngresoManual(placa, tipo), ERROR)
 }
 
 const textoCobro = computed(() => {
