@@ -158,6 +158,18 @@ Restricciones importantes que garantiza la base de datos:
 - Un solo pago por cobro y referencia de pago única (idempotencia).
 - Un vehículo no puede tener dos permanencias activas, y un espacio no puede estar ocupado por dos vehículos.
 
+## Instalación sin nube, respaldo y demo
+
+Todo funciona en local con Docker, sin servicios en la nube.
+
+| Archivo | Para qué |
+|---|---|
+| `database/parqueadero.sql` | Script SQL completo: tablas, índices, restricciones y datos base (sede, carriles, 15 espacios, tarifas y usuarios de prueba) |
+| `scripts/restaurar.ps1` | Carga un `.sql` en la base del contenedor: `.\scripts\restaurar.ps1 -Archivo database\parqueadero.sql` |
+| `scripts/respaldo.ps1` | Saca una copia de la base a `respaldos\respaldo-<fecha>.sql` |
+| `scripts/cargar-datos-demo.mjs` | Deja algunos espacios ocupados para la demo usando la API: `node scripts/cargar-datos-demo.mjs` |
+| `docs/guion-demo.md` | Guion paso a paso de la demostración |
+
 ## Pruebas
 
 ```bash
