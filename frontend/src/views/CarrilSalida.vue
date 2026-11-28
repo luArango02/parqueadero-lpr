@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { usuarioActual } from '../admin/sesion'
 import CorreccionManual from '../components/CorreccionManual.vue'
@@ -13,46 +12,11 @@ import {
   registrarSalidaManual,
   type ResultadoSalida,
 } from '../services/api'
-import { CARRIL_SIN_LECTURAS, aplicarBarrera, type EstadoCarril } from '../tiempoReal/barrera'
-import { useTiempoReal } from '../tiempoReal/useTiempoReal'
+import { useCarril } from '../carril/useCarril'
 
 const route = useRoute()
-const enviando = ref(false)
-const error = ref('')
-const resultado = ref<ResultadoSalida | null>(null)
-const lecturas = ref(0)
-const barrera = ref<EstadoCarril>(CARRIL_SIN_LECTURAS)
-const detalleBarrera = computed(() =>
-  barrera.value.placa ? `${barrera.value.placa} · ${barrera.value.motivo}` : '',
-)
-
-const { alEvento } = useTiempoReal()
-alEvento('barrera:actualizada', (evento) => {
-  barrera.value = aplicarBarrera(barrera.value, evento, 'SALIDA')
-})
-
-function mostrar(respuesta: ResultadoSalida) {
-  resultado.value = respuesta
-  lecturas.value += 1
-  barrera.value = {
-    estado: respuesta.barrera,
-    placa: respuesta.placa,
-    motivo: respuesta.motivo,
-    ocurridoEn: new Date().toISOString(),
-  }
-}
-
-async function enviar(peticion: () => Promise<ResultadoSalida>, mensajeError: string) {
-  enviando.value = true
-  error.value = ''
-  try {
-    mostrar(await peticion())
-  } catch (e) {
-    error.value = e instanceof Error ? e.message : mensajeError
-  } finally {
-    enviando.value = false
-  }
-}
+const { enviando, resultado, error, lecturas, barrera, detalleBarrera, enviar } =
+  useCarril<ResultadoSalida>('SALIDA')
 
 function registrar(placa: string, confianza: number) {
   return enviar(() => registrarSalida(placa, confianza), 'No se pudo registrar la salida')
