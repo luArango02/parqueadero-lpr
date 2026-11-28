@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      # Solo para las pruebas; no es un secreto real.
+      JWT_SECRET: secreto-de-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      # npm ci también ejecuta prisma generate (postinstall)
+      - run: npm ci
+      - name: Lint
+        run: npx eslint "{src,test}/**/*.ts"
+      - name: Compilación
+        run: npm run build
+      # Las pruebas que necesitan PostgreSQL real se corren en local con Docker (ver README).
+      - name: Pruebas unitarias
+        run: npm run test:unit
+      - name: Pruebas e2e
+        run: npm run test:e2e
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Verificación de tipos y build
+        run: npm run build
+      - name: Pruebas
+        run: npm test

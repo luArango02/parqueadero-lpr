@@ -1,4 +1,3 @@
-
 export interface SolicitudRegistroPago {
   cobroId: string;
   referencia: string;
@@ -17,9 +16,7 @@ export interface PagoRegistrado {
 }
 
 export interface PagoRepository {
-  registrarEfectivo(
-    solicitud: SolicitudRegistroPago,
-  ): Promise<PagoRegistrado>;
+  registrarEfectivo(solicitud: SolicitudRegistroPago): Promise<PagoRegistrado>;
 }
 
 export const PAGO_REPOSITORY = Symbol('PAGO_REPOSITORY');

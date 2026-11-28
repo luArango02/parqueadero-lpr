@@ -92,10 +92,12 @@ export function instanteDesdeHoraLocal(
   const coincidencias: Date[] = [];
 
   // Buscar dentro del intervalo de offsets UTC habituales.
-  for (let desplazamiento = -14 * 60; desplazamiento <= 14 * 60; desplazamiento += 15) {
-    const candidato = new Date(
-      objetivo - desplazamiento * 60_000,
-    );
+  for (
+    let desplazamiento = -14 * 60;
+    desplazamiento <= 14 * 60;
+    desplazamiento += 15
+  ) {
+    const candidato = new Date(objetivo - desplazamiento * 60_000);
 
     const partes = formato.formatToParts(candidato);
     const valor = (tipo: string) =>
