@@ -12,7 +12,8 @@ import { useTiempoReal } from '../tiempoReal/useTiempoReal'
 const enviando = ref(false)
 const error = ref('')
 const resultado = ref<ResultadoIngreso | null>(null)
-const historial = ref<(ResultadoIngreso & { hora: string })[]>([])
+// Cambia con cada lectura para que el recuadro de corrección se reinicie.
+const lecturas = ref(0)
 const barrera = ref<EstadoCarril>(CARRIL_SIN_LECTURAS)
 const detalleBarrera = computed(() =>
   barrera.value.placa ? `${barrera.value.placa} · ${barrera.value.motivo}` : '',
@@ -25,13 +26,13 @@ alEvento('barrera:actualizada', (evento) => {
 
 function mostrar(respuesta: ResultadoIngreso) {
   resultado.value = respuesta
+  lecturas.value += 1
   barrera.value = {
     estado: respuesta.barrera,
     placa: respuesta.placa,
     motivo: respuesta.motivo,
     ocurridoEn: new Date().toISOString(),
   }
-  historial.value.unshift({ ...respuesta, hora: new Date().toLocaleTimeString('es-CO') })
 }
 
 async function enviar(peticion: () => Promise<ResultadoIngreso>) {
@@ -53,57 +54,96 @@ function registrar(placa: string, confianza: number) {
 function confirmarManual(placa: string, tipo?: 'CARRO' | 'MOTO') {
   return enviar(() => registrarIngresoManual(placa, tipo))
 }
+
+const textoCobro = computed(() => {
+  const cobro = resultado.value?.cobro
+  if (!cobro) return 'Sin cobro'
+  const estado = cobro.estado === 'PAGADO' ? 'pagado' : 'pendiente, se paga al salir'
+  return `$${cobro.valor.toLocaleString('es-CO')} (${cobro.franja.toLowerCase()}, ${estado})`
+})
 </script>
 
 <template>
   <h1>Carril de entrada</h1>
-  <ResumenCupos />
 
-  <IndicadorBarrera :estado="barrera.estado" :detalle="detalleBarrera" />
+  <div class="carril">
+    <section class="tarjeta">
+      <h2>Lectura de la cámara</h2>
+      <FormularioLectura texto-boton="Registrar ingreso" :enviando="enviando" @leer="registrar" />
+      <p v-if="error" class="error">{{ error }}</p>
+      <h2 class="separado">Cupos disponibles</h2>
+      <ResumenCupos />
+    </section>
 
-  <FormularioLectura texto-boton="Registrar ingreso" :enviando="enviando" @leer="registrar" />
-  <p v-if="error" class="error">{{ error }}</p>
+    <section>
+      <IndicadorBarrera :estado="barrera.estado" :detalle="detalleBarrera" />
 
-  <div v-if="resultado" class="resultado">
-    <p><strong>Placa:</strong> {{ resultado.placa }}</p>
-    <p><strong>Motivo:</strong> {{ resultado.motivo }}</p>
-    <p><strong>Tipo:</strong> {{ resultado.tipoVehiculo ?? '-' }}</p>
-    <p><strong>Espacio:</strong> {{ resultado.espacio ?? '-' }}</p>
-    <p>
-      <strong>Cobro:</strong>
-      {{
-        resultado.cobro
-          ? `$${resultado.cobro.valor.toLocaleString('es-CO')} (${resultado.cobro.franja}, ${resultado.cobro.estado})`
-          : 'Sin cobro'
-      }}
-    </p>
-    <CorreccionManual
-      v-if="requiereValidacionManual(resultado.motivo)"
-      :key="historial.length"
-      :placa="resultado.placa"
-      :pedir-tipo="pideTipoVehiculo(resultado.motivo)"
-      :enviando="enviando"
-      @confirmar="confirmarManual"
-    />
+      <div v-if="resultado" class="tarjeta resultado">
+        <dl>
+          <dt>Placa</dt>
+          <dd class="placa">{{ resultado.placa }}</dd>
+          <dt>Tipo</dt>
+          <dd>{{ resultado.tipoVehiculo === 'MOTO' ? 'Moto' : resultado.tipoVehiculo === 'CARRO' ? 'Carro' : '—' }}</dd>
+          <template v-if="resultado.autorizado">
+            <dt>Estacionar en</dt>
+            <dd class="espacio">{{ resultado.espacio }}</dd>
+            <dt>Cobro</dt>
+            <dd>{{ resultado.reingreso ? 'Pase vigente, sin cobro nuevo' : textoCobro }}</dd>
+          </template>
+        </dl>
+        <CorreccionManual
+          v-if="requiereValidacionManual(resultado.motivo)"
+          :key="lecturas"
+          :placa="resultado.placa"
+          :pedir-tipo="pideTipoVehiculo(resultado.motivo)"
+          :enviando="enviando"
+          @confirmar="confirmarManual"
+        />
+      </div>
+      <p v-else class="ayuda vacio">Registre una placa para ver aquí el resultado.</p>
+    </section>
   </div>
-
-  <h2 v-if="historial.length">Historial</h2>
-  <table v-if="historial.length">
-    <thead>
-      <tr>
-        <th>Hora</th>
-        <th>Placa</th>
-        <th>Barrera</th>
-        <th>Motivo</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr v-for="(item, i) in historial" :key="i">
-        <td>{{ item.hora }}</td>
-        <td>{{ item.placa }}</td>
-        <td>{{ item.barrera }}</td>
-        <td>{{ item.motivo }}</td>
-      </tr>
-    </tbody>
-  </table>
 </template>
+
+<style scoped>
+.carril {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.separado {
+  margin-top: 24px;
+}
+.resultado {
+  margin-top: 16px;
+}
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 20px;
+  margin: 0;
+}
+dt {
+  color: var(--texto-suave);
+}
+dd {
+  margin: 0;
+  font-weight: 600;
+}
+.placa {
+  letter-spacing: 0.08em;
+}
+.espacio {
+  font-size: 22px;
+}
+.vacio {
+  text-align: center;
+  margin-top: 16px;
+}
+@media (max-width: 760px) {
+  .carril {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>
