@@ -165,3 +165,63 @@ export function ajustarCupo(tipo: 'CARRO' | 'MOTO', total: number): Promise<Resu
   return conToken('PUT', `/cupos/${tipo}`, { total })
 }
 
+export type ModoPagoDigital = 'SANDBOX' | 'MOCK'
+
+export type EstadoPagoDigital =
+    | 'INICIADA'
+    | 'PENDIENTE'
+    | 'APROBADA'
+    | 'RECHAZADA'
+    | 'ANULADA'
+    | 'ERROR'
+    | 'EXPIRADA'
+
+export interface PagoDigitalIniciado {
+  transaccionId: string
+  cobroId: string
+  proveedor: 'WOMPI'
+  modo: ModoPagoDigital
+  referencia: string
+  urlCheckout: string
+  valorEnCentavos: string
+  moneda: 'COP'
+  expiraEn: string
+  estado: 'INICIADA'
+}
+
+export interface PagoDigitalConsultado {
+  id: string
+  cobroId: string
+  proveedor: 'WOMPI'
+  modo: ModoPagoDigital
+  referencia: string
+  transaccionExternaId: string | null
+  estado: EstadoPagoDigital
+  medio: 'EFECTIVO' | 'TARJETA' | 'PSE' | 'NEQUI' | null
+  valorEnCentavos: string
+  moneda: string
+  creadoEn: string
+  actualizadoEn: string
+  expiraEn: string
+  finalizadoEn: string | null
+  estadoCobro: Cobro['estado']
+}
+
+export function iniciarPagoDigital(
+    cobroId: string,
+): Promise<PagoDigitalIniciado> {
+  return conToken(
+      'POST',
+      '/pagos/digital/iniciar',
+      { cobroId },
+  )
+}
+
+export function consultarPagoDigital(
+    transaccionId: string,
+): Promise<PagoDigitalConsultado> {
+  return conToken(
+      'GET',
+      `/pagos/digital/${encodeURIComponent(transaccionId)}`,
+  )
+}

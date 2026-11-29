@@ -49,6 +49,25 @@ enum MedioPago {
   NEQUI
 }
 
+enum ProveedorPago {
+  WOMPI
+}
+
+enum ModoPago {
+  SANDBOX
+  MOCK
+}
+
+enum EstadoTransaccionPago {
+  INICIADA
+  PENDIENTE
+  APROBADA
+  RECHAZADA
+  ANULADA
+  ERROR
+  EXPIRADA
+}
+
 enum EstadoDeteccion {
   ACEPTADA
   PENDIENTE_REVISION
@@ -89,10 +108,11 @@ model Usuario {
   activo       Boolean  @default(true)
   creadoEn     DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
 
-  auditorias            Auditoria[]
-  deteccionesCorregidas Deteccion[] @relation("DeteccionCorregidaPor")
-  alertasResueltas      Alerta[]    @relation("AlertaResueltaPor")
-  pagosRegistrados      Pago[]
+  auditorias             Auditoria[]
+  deteccionesCorregidas  Deteccion[]       @relation("DeteccionCorregidaPor")
+  alertasResueltas       Alerta[]          @relation("AlertaResueltaPor")
+  pagosRegistrados       Pago[]
+  transaccionesIniciadas TransaccionPago[]
 
   @@map("usuarios")
 }
@@ -263,10 +283,11 @@ model Cobro {
   estado       EstadoCobro @default(PENDIENTE)
   generadoEn   DateTime    @default(now()) @map("generado_en") @db.Timestamptz(3)
 
-  sede     Sede     @relation(fields: [sedeId], references: [id])
-  vehiculo Vehiculo @relation(fields: [vehiculoId], references: [id])
-  tarifa   Tarifa   @relation(fields: [tarifaId], references: [id])
-  pago     Pago?
+  sede          Sede              @relation(fields: [sedeId], references: [id])
+  vehiculo      Vehiculo          @relation(fields: [vehiculoId], references: [id])
+  tarifa        Tarifa            @relation(fields: [tarifaId], references: [id])
+  pago          Pago?
+  transacciones TransaccionPago[]
 
   // RN-04 garantizado por la base de datos, no solo por el código.
   @@unique([placa, sedeId, diaOperativo])
@@ -287,6 +308,33 @@ model Pago {
   registradoPor Usuario? @relation(fields: [registradoPorId], references: [id])
 
   @@map("pagos")
+}
+
+model TransaccionPago {
+  id                   String                @id @default(uuid())
+  cobroId              String                @map("cobro_id")
+  proveedor            ProveedorPago         @default(WOMPI)
+  modo                 ModoPago              @default(SANDBOX)
+  referencia           String                @unique
+  transaccionExternaId String?               @unique @map("transaccion_externa_id")
+  medio                MedioPago?
+  estado               EstadoTransaccionPago @default(INICIADA)
+  valorEnCentavos      BigInt                @map("valor_en_centavos")
+  moneda               String                @default("COP")
+  iniciadoPorId        String                @map("iniciado_por_id")
+
+  cobroActivoId String? @unique @map("cobro_activo_id")
+
+  creadoEn      DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn DateTime  @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+  expiraEn      DateTime  @map("expira_en") @db.Timestamptz(3)
+  finalizadoEn  DateTime? @map("finalizado_en") @db.Timestamptz(3)
+
+  cobro       Cobro   @relation(fields: [cobroId], references: [id])
+  iniciadoPor Usuario @relation(fields: [iniciadoPorId], references: [id])
+
+  @@index([cobroId, estado])
+  @@map("transacciones_pago")
 }
 
 model Alerta {

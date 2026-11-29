@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { useRoute } from 'vue-router'
+import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { usuarioActual } from '../admin/sesion'
 import CorreccionManual from '../components/CorreccionManual.vue'
 import FormularioLectura from '../components/FormularioLectura.vue'
@@ -11,10 +12,14 @@ import {
   registrarSalida,
   registrarSalidaManual,
   type ResultadoSalida,
+  iniciarPagoDigital,
 } from '../services/api'
 import { useCarril } from '../carril/useCarril'
 
 const route = useRoute()
+const router = useRouter()
+const iniciandoDigital = ref(false)
+const errorDigital = ref('')
 const { enviando, resultado, error, lecturas, barrera, detalleBarrera, enviar } =
   useCarril<ResultadoSalida>('SALIDA')
 
@@ -36,6 +41,65 @@ function pagarYSalir() {
     }
     return registrarSalida(actual.placa, 1)
   }, 'No se pudo registrar el pago')
+}
+
+async function pagarDigital(cobroId: string) {
+  if (iniciandoDigital.value || enviando.value) {
+    return
+  }
+
+  iniciandoDigital.value = true
+  errorDigital.value = ''
+
+  try {
+    const pago = await iniciarPagoDigital(cobroId)
+
+    const url = new URL(pago.urlCheckout)
+
+    if (pago.modo === 'MOCK') {
+      if (
+        url.protocol !== 'http:' ||
+        !['localhost', '127.0.0.1'].includes(
+          url.hostname,
+        ) ||
+        url.pathname !== '/checkout-simulado' ||
+        url.username ||
+        url.password
+      ) {
+        throw new Error(
+          'La URL del simulador no es válida',
+        )
+      }
+
+      await router.push(
+        `${url.pathname}${url.search}`,
+      )
+
+      return
+    }
+
+    if (
+      url.protocol !== 'https:' ||
+      url.hostname !== 'checkout.wompi.co' ||
+      url.port ||
+      url.pathname !== '/p/' ||
+      url.username ||
+      url.password
+    ) {
+      throw new Error(
+        'La URL de Wompi no es válida',
+      )
+    }
+
+    window.location.assign(url.toString())
+  } catch (e) {
+    errorDigital.value =
+      e instanceof Error
+        ? e.message
+        : 'No se pudo iniciar el pago digital'
+  } finally {
+    iniciandoDigital.value = false
+  }
 }
 
 function tiempoDentro(minutos: number | null): string {
@@ -83,9 +147,33 @@ function tiempoDentro(minutos: number | null): string {
               }}
             </span>
           </p>
-          <button v-if="usuarioActual" class="boton-ok" :disabled="enviando" @click="pagarYSalir">
-            Recibir pago en efectivo y abrir barrera
-          </button>
+          <template v-if="usuarioActual">
+            <button
+              class="boton-ok"
+              :disabled="enviando || iniciandoDigital"
+              @click="pagarYSalir"
+            >
+              Recibir pago en efectivo y abrir barrera
+            </button>
+
+            <button
+              v-for="cobro in resultado.cobrosPendientes"
+              :key="`digital-${cobro.id}`"
+              class="boton-primario"
+              :disabled="enviando || iniciandoDigital"
+              @click="pagarDigital(cobro.id)"
+            >
+              {{
+                iniciandoDigital
+                  ? 'Iniciando pago...'
+                  : `Pago digital — $${cobro.valor.toLocaleString('es-CO')}`
+              }}
+            </button>
+
+            <p v-if="errorDigital" class="error">
+              {{ errorDigital }}
+            </p>
+          </template>
           <p v-else>
             Para recibir el pago,
             <RouterLink :to="{ path: '/login', query: { volver: route.fullPath } }">
@@ -99,7 +187,7 @@ function tiempoDentro(minutos: number | null): string {
           :key="lecturas"
           :placa="resultado.placa"
           :pedir-tipo="false"
-          :enviando="enviando"
+          :enviando="enviando || iniciandoDigital"
           @confirmar="confirmarManual"
         />
       </div>

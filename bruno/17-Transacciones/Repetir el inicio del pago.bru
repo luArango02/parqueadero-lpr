@@ -1,0 +1,27 @@
+meta {
+  name: Repetir el inicio del pago
+  type: http
+  seq: 2
+}
+
+post {
+  url: http://localhost:3001/api/pagos/digital/iniciar
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "cobroId": "UUID-DEL-COBRO"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { Reflector } from '@nestjs/core';
 import request from 'supertest';
+import type { Server } from 'node:http';
 import { PagosController } from '../src/presentation/http/controllers/pagos.controller';
 import { AutenticacionGuard } from '../src/presentation/http/auth/autenticacion.guard';
 import { RegistrarPagoEfectivoUseCase } from '../src/application/pagos/registrar-pago-efectivo.use-case';
@@ -88,7 +89,7 @@ describe('PagosController (E2E - seguridad)', () => {
   }
 
   it('rechaza una solicitud sin token con 401', async () => {
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .post('/api/pagos/efectivo')
       .send(solicitud)
       .expect(401);
@@ -97,7 +98,7 @@ describe('PagosController (E2E - seguridad)', () => {
   });
 
   it('rechaza un token inválido con 401', async () => {
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .post('/api/pagos/efectivo')
       .set('Authorization', 'Bearer token-invalido')
       .send(solicitud)
@@ -109,7 +110,7 @@ describe('PagosController (E2E - seguridad)', () => {
   it('permite registrar pagos al ADMINISTRADOR', async () => {
     const token = generarToken('ADMINISTRADOR');
 
-    const respuesta = await request(app.getHttpServer())
+    const respuesta = await request(app.getHttpServer() as Server)
       .post('/api/pagos/efectivo')
       .set('Authorization', `Bearer ${token}`)
       .send(solicitud)
@@ -127,7 +128,7 @@ describe('PagosController (E2E - seguridad)', () => {
   it('permite registrar pagos al OPERADOR', async () => {
     const token = generarToken('OPERADOR');
 
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .post('/api/pagos/efectivo')
       .set('Authorization', `Bearer ${token}`)
       .send(solicitud)
@@ -144,7 +145,7 @@ describe('PagosController (E2E - seguridad)', () => {
     // Rol ficticio usado únicamente para probar el guard.
     const token = generarToken('ROL_NO_AUTORIZADO');
 
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .post('/api/pagos/efectivo')
       .set('Authorization', `Bearer ${token}`)
       .send(solicitud)
@@ -156,7 +157,7 @@ describe('PagosController (E2E - seguridad)', () => {
   it('rechaza un cobroId inválido con 400', async () => {
     const token = generarToken('OPERADOR');
 
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .post('/api/pagos/efectivo')
       .set('Authorization', `Bearer ${token}`)
       .send({
@@ -171,7 +172,7 @@ describe('PagosController (E2E - seguridad)', () => {
   it('rechaza una referencia vacía con 400', async () => {
     const token = generarToken('OPERADOR');
 
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .post('/api/pagos/efectivo')
       .set('Authorization', `Bearer ${token}`)
       .send({
@@ -186,7 +187,7 @@ describe('PagosController (E2E - seguridad)', () => {
   it('rechaza una referencia de más de 100 caracteres', async () => {
     const token = generarToken('OPERADOR');
 
-    await request(app.getHttpServer())
+    await request(app.getHttpServer() as Server)
       .post('/api/pagos/efectivo')
       .set('Authorization', `Bearer ${token}`)
       .send({
