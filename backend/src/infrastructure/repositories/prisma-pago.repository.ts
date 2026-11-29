@@ -89,6 +89,23 @@ export class PrismaPagoRepository implements PagoRepository {
           );
         }
 
+        // No permitir pagos en efectivo mientras exista
+        // un intento digital pendiente de conciliación.
+        const transaccionDigitalActiva = await tx.transaccionPago.findUnique({
+          where: {
+            cobroActivoId: cobro.id,
+          },
+          select: {
+            id: true,
+          },
+        });
+
+        if (transaccionDigitalActiva) {
+          throw new ConflictException(
+            'El cobro tiene un intento de pago digital pendiente de conciliación.',
+          );
+        }
+
         // La transición condicional evita pagar un cobro
         // cuyo estado haya cambiado durante la operación.
         const actualizado = await tx.cobro.updateMany({
