@@ -29,11 +29,13 @@ Los tres integrantes desarrollan código. Tablero: Jira (proyecto PARQ).
 
 ```
 backend/    API NestJS (arquitectura hexagonal)
-frontend/   Aplicación Vue 3 (pendiente, ACT-003)
+frontend/   Aplicación Vue 3 + Vite
 docs/       Documentación del proyecto
 ```
 
 ## Cómo ejecutar con Docker Compose
+
+Guía completa paso a paso (herramientas, variables, migraciones, seed y errores frecuentes): [Manual de instalación](docs/Manual-de-Instalacion-PARQ-44.pdf).
 
 Requisitos: Docker Desktop abierto.
 
