@@ -53,10 +53,13 @@ describe('PrismaTransaccionPagoRepository', () => {
 
     tx.transaccionPago.findUnique.mockResolvedValue(null);
 
-    tx.transaccionPago.create.mockImplementation(async ({ data }) => ({
-      id: 'transaccion-1',
-      ...data,
-    }));
+    tx.transaccionPago.create.mockImplementation(
+      ({ data }: { data: Prisma.TransaccionPagoUncheckedCreateInput }) =>
+        Promise.resolve({
+          id: 'transaccion-1',
+          ...data,
+        }),
+    );
 
     ejecutarTransaccion.mockImplementation(
       async (operacion: (cliente: typeof tx) => Promise<unknown>) =>
@@ -104,7 +107,7 @@ describe('PrismaTransaccionPagoRepository', () => {
         proveedor: 'WOMPI',
         iniciadoPorId: solicitud.iniciadoPorId,
         modo: 'SANDBOX',
-      }),
+      }) as unknown,
     });
   });
 
@@ -345,7 +348,7 @@ describe('PrismaTransaccionPagoRepository', () => {
     expect(tx.transaccionPago.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         modo: 'MOCK',
-      }),
+      }) as unknown,
     });
   });
 

@@ -16,7 +16,22 @@ import type {
 describe('IniciarPagoDigitalUseCase', () => {
   let casoDeUso: IniciarPagoDigitalUseCase;
 
+  const iniciar = jest.fn<
+    ReturnType<TransaccionPagoRepository['iniciar']>,
+    Parameters<TransaccionPagoRepository['iniciar']>
+  >();
+
   let repositorio: jest.Mocked<TransaccionPagoRepository>;
+
+  const verificarDisponibilidad = jest.fn<
+    ReturnType<PasarelaPagoPort['verificarDisponibilidad']>,
+    Parameters<PasarelaPagoPort['verificarDisponibilidad']>
+  >();
+
+  const generarCheckout = jest.fn<
+    ReturnType<PasarelaPagoPort['generarCheckout']>,
+    Parameters<PasarelaPagoPort['generarCheckout']>
+  >();
 
   let pasarela: jest.Mocked<PasarelaPagoPort>;
 
@@ -30,6 +45,7 @@ describe('IniciarPagoDigitalUseCase', () => {
   };
 
   beforeEach(() => {
+    jest.resetAllMocks();
     transaccion = {
       id: 'transaccion-1',
       cobroId: solicitud.cobroId,
@@ -52,14 +68,14 @@ describe('IniciarPagoDigitalUseCase', () => {
     };
 
     repositorio = {
-      iniciar: jest.fn().mockResolvedValue(transaccion),
+      iniciar: iniciar.mockResolvedValue(transaccion),
       consultarPorId: jest.fn(),
     };
 
     pasarela = {
       modo: 'SANDBOX',
-      verificarDisponibilidad: jest.fn(),
-      generarCheckout: jest.fn().mockReturnValue(checkout),
+      verificarDisponibilidad,
+      generarCheckout: generarCheckout.mockReturnValue(checkout),
     };
 
     casoDeUso = new IniciarPagoDigitalUseCase(repositorio, pasarela);
@@ -68,7 +84,7 @@ describe('IniciarPagoDigitalUseCase', () => {
   it('verifica la disponibilidad de la pasarela antes de persistir', async () => {
     await casoDeUso.ejecutar(solicitud);
 
-    expect(pasarela.verificarDisponibilidad).toHaveBeenCalledTimes(1);
+    expect(verificarDisponibilidad).toHaveBeenCalledTimes(1);
 
     expect(
       pasarela.verificarDisponibilidad.mock.invocationCallOrder[0],
@@ -84,19 +100,19 @@ describe('IniciarPagoDigitalUseCase', () => {
       ServiceUnavailableException,
     );
 
-    expect(repositorio.iniciar).not.toHaveBeenCalled();
+    expect(iniciar).not.toHaveBeenCalled();
 
-    expect(pasarela.generarCheckout).not.toHaveBeenCalled();
+    expect(generarCheckout).not.toHaveBeenCalled();
   });
 
   it('envía el cobro, usuario y modo al repositorio', async () => {
     await casoDeUso.ejecutar(solicitud);
 
-    expect(repositorio.iniciar).toHaveBeenCalledWith({
+    expect(iniciar).toHaveBeenCalledWith({
       cobroId: solicitud.cobroId,
       iniciadoPorId: solicitud.iniciadoPorId,
-      referencia: expect.stringMatching(/^PARQ-/),
-      expiraEn: expect.any(Date),
+      referencia: expect.stringMatching(/^PARQ-/) as unknown,
+      expiraEn: expect.any(Date) as unknown,
       modo: 'SANDBOX',
     });
   });
@@ -130,7 +146,7 @@ describe('IniciarPagoDigitalUseCase', () => {
   it('genera el checkout con los datos persistidos', async () => {
     await casoDeUso.ejecutar(solicitud);
 
-    expect(pasarela.generarCheckout).toHaveBeenCalledWith({
+    expect(generarCheckout).toHaveBeenCalledWith({
       referencia: transaccion.referencia,
       valorEnCentavos: transaccion.valorEnCentavos,
       moneda: transaccion.moneda,
@@ -160,7 +176,7 @@ describe('IniciarPagoDigitalUseCase', () => {
 
     await casoDeUso.ejecutar(solicitud);
 
-    expect(pasarela.generarCheckout).toHaveBeenCalledWith({
+    expect(generarCheckout).toHaveBeenCalledWith({
       referencia: intentoExistente.referencia,
       valorEnCentavos: intentoExistente.valorEnCentavos,
       moneda: intentoExistente.moneda,
@@ -177,7 +193,7 @@ describe('IniciarPagoDigitalUseCase', () => {
       NotFoundException,
     );
 
-    expect(pasarela.generarCheckout).not.toHaveBeenCalled();
+    expect(generarCheckout).not.toHaveBeenCalled();
   });
 
   it('propaga el conflicto cuando el cobro no admite pagos', async () => {
@@ -189,7 +205,7 @@ describe('IniciarPagoDigitalUseCase', () => {
       ConflictException,
     );
 
-    expect(pasarela.generarCheckout).not.toHaveBeenCalled();
+    expect(generarCheckout).not.toHaveBeenCalled();
   });
 
   it('rechaza una transacción persistida en un modo diferente', async () => {
@@ -202,7 +218,7 @@ describe('IniciarPagoDigitalUseCase', () => {
       ConflictException,
     );
 
-    expect(pasarela.generarCheckout).not.toHaveBeenCalled();
+    expect(generarCheckout).not.toHaveBeenCalled();
   });
 
   it('rechaza un checkout generado en un modo diferente', async () => {
@@ -246,7 +262,7 @@ describe('IniciarPagoDigitalUseCase', () => {
 
     expect(url.searchParams.get('referencia')).toBe(transaccion.referencia);
 
-    expect(repositorio.iniciar).toHaveBeenCalledWith(
+    expect(iniciar).toHaveBeenCalledWith(
       expect.objectContaining({
         modo: 'MOCK',
       }),

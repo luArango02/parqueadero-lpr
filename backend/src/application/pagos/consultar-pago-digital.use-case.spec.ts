@@ -10,9 +10,12 @@ import type {
 describe('ConsultarPagoDigitalUseCase', () => {
   let casoDeUso: ConsultarPagoDigitalUseCase;
 
-  const repositorio: jest.Mocked<TransaccionPagoRepository> = {
+  const repositorio = {
     iniciar: jest.fn(),
-    consultarPorId: jest.fn(),
+    consultarPorId: jest.fn<
+      ReturnType<TransaccionPagoRepository['consultarPorId']>,
+      Parameters<TransaccionPagoRepository['consultarPorId']>
+    >(),
   };
 
   const transaccion: TransaccionPagoConsultada = {

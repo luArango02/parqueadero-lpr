@@ -12,6 +12,7 @@ import { JwtModule, JwtService } from '@nestjs/jwt';
 import { Reflector } from '@nestjs/core';
 
 import request from 'supertest';
+import type { Server } from 'node:http';
 
 import { PagosDigitalesController } from '../src/presentation/http/controllers/pagos-digitales.controller';
 
@@ -145,7 +146,7 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
 
   describe('POST /api/pagos/digital/iniciar', () => {
     it('rechaza solicitudes sin token con 401', async () => {
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .post(rutaInicio)
         .send(solicitud)
         .expect(401);
@@ -154,7 +155,7 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
     });
 
     it('rechaza tokens invalidos con 401', async () => {
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .post(rutaInicio)
         .set('Authorization', 'Bearer token-invalido')
         .send(solicitud)
@@ -166,14 +167,14 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
     it.each(['ADMINISTRADOR', 'OPERADOR'])(
       'permite iniciar pagos al rol %s',
       async (rol) => {
-        const respuesta = await request(app.getHttpServer())
+        const respuesta = await request(app.getHttpServer() as Server)
           .post(rutaInicio)
           .set('Authorization', autorizacion(rol))
           .send(solicitud)
           .expect(200);
 
         expect(respuesta.body).toEqual(respuestaInicio);
-        expect(respuesta.body.modo).toBe('SANDBOX');
+        expect(respuesta.body).toMatchObject({ modo: 'SANDBOX' });
 
         expect(iniciarPago).toHaveBeenCalledWith({
           cobroId,
@@ -183,7 +184,7 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
     );
 
     it('rechaza roles no autorizados con 403', async () => {
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .post(rutaInicio)
         .set('Authorization', autorizacion('ROL_NO_AUTORIZADO'))
         .send(solicitud)
@@ -193,7 +194,7 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
     });
 
     it('rechaza un cobroId invalido con 400', async () => {
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .post(rutaInicio)
         .set('Authorization', autorizacion())
         .send({
@@ -205,7 +206,7 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
     });
 
     it('rechaza una solicitud sin cobroId', async () => {
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .post(rutaInicio)
         .set('Authorization', autorizacion())
         .send({})
@@ -215,7 +216,7 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
     });
 
     it('ignora importes y referencias enviados por el cliente', async () => {
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .post(rutaInicio)
         .set('Authorization', autorizacion())
         .send({
@@ -239,7 +240,7 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
         new NotFoundException('El cobro no existe'),
       );
 
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .post(rutaInicio)
         .set('Authorization', autorizacion())
         .send(solicitud)
@@ -251,7 +252,7 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
         new ConflictException('El cobro ya fue pagado'),
       );
 
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .post(rutaInicio)
         .set('Authorization', autorizacion())
         .send(solicitud)
@@ -265,7 +266,7 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
         ),
       );
 
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .post(rutaInicio)
         .set('Authorization', autorizacion())
         .send(solicitud)
@@ -279,7 +280,7 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
         ),
       );
 
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .post(rutaInicio)
         .set('Authorization', autorizacion())
         .send(solicitud)
@@ -291,7 +292,7 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
         new BadRequestException('El valor del cobro no es valido'),
       );
 
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .post(rutaInicio)
         .set('Authorization', autorizacion())
         .send(solicitud)
@@ -299,21 +300,23 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
     });
 
     it('inicia el checkout sin presentar el pago como aprobado', async () => {
-      const respuesta = await request(app.getHttpServer())
+      const respuesta = await request(app.getHttpServer() as Server)
         .post(rutaInicio)
         .set('Authorization', autorizacion())
         .send(solicitud)
         .expect(200);
 
-      expect(respuesta.body.estado).toBe('INICIADA');
+      expect(respuesta.body).toMatchObject({ estado: 'INICIADA' });
 
-      expect(respuesta.body.estado).not.toBe('APROBADA');
+      expect(respuesta.body).not.toMatchObject({ estado: 'APROBADA' });
 
-      expect(respuesta.body.valorEnCentavos).toBe('800000');
+      expect(respuesta.body).toMatchObject({ valorEnCentavos: '800000' });
 
-      expect(respuesta.body.urlCheckout).toMatch(
-        /^https:\/\/checkout\.wompi\.co\/p\//,
-      );
+      expect(respuesta.body).toMatchObject({
+        urlCheckout: expect.stringMatching(
+          /^https:\/\/checkout\.wompi\.co\/p\//,
+        ) as unknown,
+      });
 
       expect(consultarPago).not.toHaveBeenCalled();
     });
@@ -321,13 +324,15 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
 
   describe('GET /api/pagos/digital/:transaccionId', () => {
     it('rechaza consultas sin token con 401', async () => {
-      await request(app.getHttpServer()).get(rutaConsulta).expect(401);
+      await request(app.getHttpServer() as Server)
+        .get(rutaConsulta)
+        .expect(401);
 
       expect(consultarPago).not.toHaveBeenCalled();
     });
 
     it('rechaza tokens invalidos con 401', async () => {
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .get(rutaConsulta)
         .set('Authorization', 'Bearer token-invalido')
         .expect(401);
@@ -338,20 +343,20 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
     it.each(['ADMINISTRADOR', 'OPERADOR'])(
       'permite consultar pagos al rol %s',
       async (rol) => {
-        const respuesta = await request(app.getHttpServer())
+        const respuesta = await request(app.getHttpServer() as Server)
           .get(rutaConsulta)
           .set('Authorization', autorizacion(rol))
           .expect(200);
 
         expect(respuesta.body).toEqual(respuestaConsulta);
-        expect(respuesta.body.modo).toBe('SANDBOX');
+        expect(respuesta.body).toMatchObject({ modo: 'SANDBOX' });
 
         expect(consultarPago).toHaveBeenCalledWith(transaccionId);
       },
     );
 
     it('rechaza roles no autorizados con 403', async () => {
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .get(rutaConsulta)
         .set('Authorization', autorizacion('ROL_NO_AUTORIZADO'))
         .expect(403);
@@ -360,7 +365,7 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
     });
 
     it('rechaza un identificador invalido con 400', async () => {
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .get('/api/pagos/digital/no-es-un-uuid')
         .set('Authorization', autorizacion())
         .expect(400);
@@ -373,7 +378,7 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
         new NotFoundException('La transaccion no existe'),
       );
 
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .get(rutaConsulta)
         .set('Authorization', autorizacion())
         .expect(404);
@@ -395,14 +400,14 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
           estadoCobro: 'PENDIENTE',
         });
 
-        const respuesta = await request(app.getHttpServer())
+        const respuesta = await request(app.getHttpServer() as Server)
           .get(rutaConsulta)
           .set('Authorization', autorizacion())
           .expect(200);
 
-        expect(respuesta.body.estado).toBe(estado);
+        expect(respuesta.body).toMatchObject({ estado: estado });
 
-        expect(respuesta.body.estadoCobro).toBe('PENDIENTE');
+        expect(respuesta.body).toMatchObject({ estadoCobro: 'PENDIENTE' });
       },
     );
 
@@ -416,20 +421,20 @@ describe('PagosDigitalesController (E2E - ACT-021)', () => {
         finalizadoEn: '2026-11-29T19:05:00.000Z',
       });
 
-      const respuesta = await request(app.getHttpServer())
+      const respuesta = await request(app.getHttpServer() as Server)
         .get(rutaConsulta)
         .set('Authorization', autorizacion())
         .expect(200);
 
-      expect(respuesta.body.estado).toBe('APROBADA');
+      expect(respuesta.body).toMatchObject({ estado: 'APROBADA' });
 
-      expect(respuesta.body.estadoCobro).toBe('PAGADO');
+      expect(respuesta.body).toMatchObject({ estadoCobro: 'PAGADO' });
 
-      expect(respuesta.body.medio).toBe('TARJETA');
+      expect(respuesta.body).toMatchObject({ medio: 'TARJETA' });
     });
 
     it('permite consultar sin iniciar nuevos pagos', async () => {
-      await request(app.getHttpServer())
+      await request(app.getHttpServer() as Server)
         .get(rutaConsulta)
         .set('Authorization', autorizacion())
         .expect(200);
