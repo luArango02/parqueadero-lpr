@@ -128,9 +128,6 @@ describe('PrismaPagoRepository - reintentos de concurrencia', () => {
         where: {
           cobroActivoId: solicitud.cobroId,
         },
-        select: {
-          id: true,
-        },
       });
     });
 

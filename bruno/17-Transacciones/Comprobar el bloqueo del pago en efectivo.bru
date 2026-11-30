@@ -1,3 +1,4 @@
+
 meta {
   name: Comprobar el bloqueo del pago en efectivo
   type: http
@@ -7,13 +8,17 @@ meta {
 post {
   url: http://localhost:3001/api/pagos/efectivo
   body: json
-  auth: inherit
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
 }
 
 body:json {
   {
-    "cobroId": "UUID-DEL-COBRO",
-    "referencia": "EFECTIVO-ACT021-001"
+    "cobroId": "{{cobroId}}",
+    "referencia": "{{referenciaEfectivo}}"
   }
 }
 

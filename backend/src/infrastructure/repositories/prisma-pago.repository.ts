@@ -10,6 +10,7 @@ import {
   SolicitudRegistroPago,
 } from '../../application/pagos/pago.repository';
 import { PrismaService } from '../database/prisma.service';
+import { expirarTransaccionMock } from './expirar-transaccion-mock';
 
 @Injectable()
 export class PrismaPagoRepository implements PagoRepository {
@@ -95,12 +96,16 @@ export class PrismaPagoRepository implements PagoRepository {
           where: {
             cobroActivoId: cobro.id,
           },
-          select: {
-            id: true,
-          },
         });
 
-        if (transaccionDigitalActiva) {
+        if (
+          transaccionDigitalActiva &&
+          !(await expirarTransaccionMock(
+            tx,
+            transaccionDigitalActiva,
+            solicitud.registradoPorId,
+          ))
+        ) {
           throw new ConflictException(
             'El cobro tiene un intento de pago digital pendiente de conciliación.',
           );

@@ -15,6 +15,7 @@ import type {
 } from '../../application/pagos/transaccion-pago.repository';
 
 import { PrismaService } from '../database/prisma.service';
+import { expirarTransaccionMock } from './expirar-transaccion-mock';
 
 @Injectable()
 export class PrismaTransaccionPagoRepository implements TransaccionPagoRepository {
@@ -58,11 +59,22 @@ export class PrismaTransaccionPagoRepository implements TransaccionPagoRepositor
 
             const valorEnCentavos = BigInt(centavos.toFixed(0));
 
-            const activa = await tx.transaccionPago.findUnique({
+            let activa = await tx.transaccionPago.findUnique({
               where: {
                 cobroActivoId: cobro.id,
               },
             });
+
+            if (
+              activa &&
+              (await expirarTransaccionMock(
+                tx,
+                activa,
+                solicitud.iniciadoPorId,
+              ))
+            ) {
+              activa = null;
+            }
 
             if (activa) {
               if (activa.modo !== solicitud.modo) {

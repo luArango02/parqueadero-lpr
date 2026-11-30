@@ -1,3 +1,10 @@
+import { ConfirmarPagoMockUseCase } from './application/pagos/confirmar-pago-mock.use-case';
+import { CONFIRMACION_PAGO_REPOSITORY } from './application/pagos/confirmacion-pago.repository';
+import { FIRMA_CHECKOUT_MOCK } from './application/pagos/firma-checkout-mock.port';
+import { FirmaCheckoutMockService } from './infrastructure/pagos/firma-checkout-mock.service';
+import { PrismaConfirmacionPagoRepository } from './infrastructure/repositories/prisma-confirmacion-pago.repository';
+import { ConfirmacionPagosMockController } from './presentation/http/controllers/confirmacion-pagos-mock.controller';
+
 import { Module } from '@nestjs/common';
 
 import { RegistrarPagoEfectivoUseCase } from './application/pagos/registrar-pago-efectivo.use-case';
@@ -25,9 +32,22 @@ import { WompiMockAdapter } from './infrastructure/pagos/wompi-mock.adapter';
 import { crearPasarelaPago } from './infrastructure/pagos/pasarela-pago.factory';
 
 @Module({
-  controllers: [PagosController, PagosDigitalesController],
+  controllers: [
+    PagosController,
+    PagosDigitalesController,
+    ConfirmacionPagosMockController,
+  ],
 
   providers: [
+    ConfirmarPagoMockUseCase,
+    {
+      provide: CONFIRMACION_PAGO_REPOSITORY,
+      useClass: PrismaConfirmacionPagoRepository,
+    },
+    {
+      provide: FIRMA_CHECKOUT_MOCK,
+      useClass: FirmaCheckoutMockService,
+    },
     RegistrarPagoEfectivoUseCase,
     IniciarPagoDigitalUseCase,
     ConsultarPagoDigitalUseCase,

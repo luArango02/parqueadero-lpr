@@ -1,0 +1,29 @@
+meta {
+  name: Comprobar medio de pago invalido
+  type: http
+  seq: 10
+}
+
+post {
+  url: http://localhost:3001/api/pagos/digital/{{transaccionId}}/confirmar-mock
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "firma": "{{firmaCheckout}}",
+    "medio": "INVALIDO",
+    "estado": "APROBADA"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

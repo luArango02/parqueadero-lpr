@@ -1,0 +1,26 @@
+meta {
+  name: Comprobar confirmacion sin autenticacion
+  type: http
+  seq: 12
+}
+
+post {
+  url: http://localhost:3001/api/pagos/digital/{{transaccionId}}/confirmar-mock
+  body: json
+  auth: none
+}
+
+
+body:json {
+  {
+    "firma": "{{firmaCheckout}}",
+    "medio": "TARJETA",
+    "estado": "APROBADA"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
