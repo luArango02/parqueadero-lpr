@@ -1,0 +1,29 @@
+meta {
+  name: Confirmar pago MOCK anulado
+  type: http
+  seq: 6
+}
+
+post {
+  url: http://localhost:3001/api/pagos/digital/{{transaccionId}}/confirmar-mock
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "firma": "{{firmaCheckout}}",
+    "medio": "PSE",
+    "estado": "ANULADA"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

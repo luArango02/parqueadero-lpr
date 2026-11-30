@@ -225,3 +225,41 @@ export function consultarPagoDigital(
       `/pagos/digital/${encodeURIComponent(transaccionId)}`,
   )
 }
+
+export type MedioConfirmacionMock = 'TARJETA' | 'PSE' | 'NEQUI'
+
+export type EstadoConfirmacionMock =
+  | 'APROBADA'
+  | 'RECHAZADA'
+  | 'ANULADA'
+  | 'PENDIENTE'
+  | 'ERROR'
+
+export interface SolicitudConfirmacionMock {
+  firma: string
+  medio: MedioConfirmacionMock
+  estado: EstadoConfirmacionMock
+}
+
+export interface ResultadoConfirmacionMock {
+  transaccionId: string
+  cobroId: string
+  pagoId: string | null
+  referencia: string
+  modo: 'MOCK'
+  estado: EstadoPagoDigital
+  estadoCobro: 'PENDIENTE' | 'PAGADO' | 'ANULADO' | 'VENCIDO'
+  medio: MedioConfirmacionMock
+  duplicado: boolean
+}
+
+export function confirmarPagoMock(
+  transaccionId: string,
+  solicitud: SolicitudConfirmacionMock,
+): Promise<ResultadoConfirmacionMock> {
+  return conToken<ResultadoConfirmacionMock>(
+    'POST',
+    `/pagos/digital/${encodeURIComponent(transaccionId)}/confirmar-mock`,
+    solicitud,
+  )
+}

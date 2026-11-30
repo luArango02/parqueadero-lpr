@@ -1,0 +1,29 @@
+meta {
+  name: Confirmar pago MOCK con error
+  type: http
+  seq: 7
+}
+
+post {
+  url: http://localhost:3001/api/pagos/digital/{{transaccionId}}/confirmar-mock
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "firma": "{{firmaCheckout}}",
+    "medio": "TARJETA",
+    "estado": "ERROR"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}

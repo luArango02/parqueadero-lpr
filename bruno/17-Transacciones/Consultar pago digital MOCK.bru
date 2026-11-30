@@ -1,3 +1,4 @@
+
 meta {
   name: Consultar pago digital MOCK
   type: http
@@ -5,7 +6,7 @@ meta {
 }
 
 get {
-  url: http://localhost:3001/api/pagos/digital/d8372219-f3b0-43f9-95cf-792f1ec47a2e
+  url: http://localhost:3001/api/pagos/digital/{{transaccionId}}
   body: none
   auth: bearer
 }
