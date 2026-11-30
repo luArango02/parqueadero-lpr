@@ -61,6 +61,6 @@ Preparación: base restaurada desde `database/parqueadero.sql` (10 espacios de c
 |---|---|---|
 | 8 | 8 | 0 |
 
-Video de respaldo de la demo: pendiente (se agrega al grabarlo).
+Video de respaldo de la demo: https://drive.google.com/file/d/1Cn5Axs0g537eN8FBVX3LOC3UVA4pYcpJ/view?usp=sharing
 
 Conclusión: la versión 1.0.0 cumple los ocho escenarios mínimos del proyecto y aprueba todas las pruebas automatizadas del backend y del frontend. Se aprueba su integración a `main` y la creación del tag `v1.0.0`.
