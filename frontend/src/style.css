@@ -1,0 +1,180 @@
+/* Estilos comunes de toda la app: colores, tarjetas, botones y formularios. */
+:root {
+  --fondo: #f4f6f8;
+  --superficie: #ffffff;
+  --borde: #dde2e7;
+  --texto: #1f2933;
+  --texto-suave: #616e7c;
+  --primario: #1f6feb;
+  --primario-oscuro: #1858bd;
+  --ok: #1a7f37;
+  --ok-fondo: #e6f4ea;
+  --peligro: #c62828;
+  --peligro-fondo: #fdecea;
+  --aviso: #8a6d00;
+  --aviso-fondo: #fff7d6;
+  --gris-fondo: #eceff1;
+  --radio: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+  line-height: 1.4;
+}
+
+h1 {
+  font-size: 26px;
+  margin: 8px 0 16px;
+}
+
+h2 {
+  font-size: 18px;
+  margin: 24px 0 12px;
+}
+
+.tarjeta > h2:first-child {
+  margin-top: 0;
+}
+
+a {
+  color: var(--primario);
+}
+
+input,
+select,
+button {
+  font: inherit;
+  font-size: 16px;
+}
+
+input,
+select {
+  padding: 10px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: #fff;
+  min-width: 0;
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid var(--primario);
+  outline-offset: 1px;
+}
+
+button {
+  padding: 10px 16px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--gris-fondo);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.boton-primario {
+  background: var(--primario);
+  border-color: var(--primario);
+  color: #fff;
+  font-weight: 600;
+}
+
+.boton-primario:hover:not(:disabled) {
+  background: var(--primario-oscuro);
+}
+
+.boton-ok {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+  font-weight: 600;
+}
+
+.boton-ok:hover:not(:disabled) {
+  background: #146c2e;
+}
+
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 20px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+}
+
+.ayuda {
+  font-size: 13px;
+  color: var(--texto-suave);
+  margin: 4px 0 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--superficie);
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--borde);
+  padding: 10px 8px;
+  text-align: left;
+}
+
+th {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--texto-suave);
+}
+
+.error {
+  color: var(--peligro);
+}
+
+.ok {
+  color: var(--ok);
+}
+
+.libre {
+  background: var(--ok-fondo);
+  border-color: var(--ok);
+  color: #0f5223;
+}
+.ocupado {
+  background: var(--peligro-fondo);
+  border-color: var(--peligro);
+  color: #8e1b1b;
+}
+.fuera {
+  background: var(--gris-fondo);
+  border-color: #90a4ae;
+  color: #455a64;
+}

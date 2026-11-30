@@ -1,0 +1,22 @@
+
+meta {
+  name: Consultar pago digital MOCK
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://localhost:3001/api/pagos/digital/{{transaccionId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  forwardAuthorizationHeader: false
+}
