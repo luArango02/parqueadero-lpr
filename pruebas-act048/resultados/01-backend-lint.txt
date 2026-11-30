@@ -1,0 +1,3 @@
+npm notice run parqueadero-lpr-backend@1.0.0 npx
+npm notice run 'eslint' {src,test}/**/*.ts
+Sin errores de lint (salida vacía = 0 problemas)

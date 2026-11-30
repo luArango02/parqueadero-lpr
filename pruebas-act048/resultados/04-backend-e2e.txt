@@ -1,0 +1,16 @@
+npm notice run parqueadero-lpr-backend@1.0.0 test:e2e
+npm notice run jest --config ./test/jest-e2e.json
+PASS test/pagos-digitales.e2e-spec.ts
+PASS test/confirmacion-pagos-mock.e2e-spec.ts
+PASS test/eventos-auditoria.e2e-spec.ts
+PASS test/alertas.e2e-spec.ts
+PASS test/pagos.e2e-spec.ts
+PASS test/app.e2e-spec.ts (5.847 s)
+PASS test/validacion-deteccion.e2e-spec.ts
+PASS test/tiempo-real.e2e-spec.ts
+
+Test Suites: 8 passed, 8 total
+Tests:       103 passed, 103 total
+Snapshots:   0 total
+Time:        7.098 s, estimated 11 s
+Ran all test suites.
