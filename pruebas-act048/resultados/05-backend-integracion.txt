@@ -1,0 +1,39 @@
+npm notice run parqueadero-lpr-backend@1.0.0 test:integracion
+npm notice run jest --config ./test/jest-integracion.json
+npm notice run parqueadero-lpr-backend@1.0.0 npx
+npm notice run 'prisma' migrate deploy
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "parqueadero_test", schema "public" at "localhost:5433"
+
+4 migrations found in prisma/migrations
+
+Applying migration `20261118003901_init`
+Applying migration `20261121020832_agregar_origen_a_detecciones`
+Applying migration `20261129174706_agregar_transacciones_pago_wompi`
+Applying migration `20261129194625_agregar_modo_transaccion_pago`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261118003901_init/
+    └─ migration.sql
+  └─ 20261121020832_agregar_origen_a_detecciones/
+    └─ migration.sql
+  └─ 20261129174706_agregar_transacciones_pago_wompi/
+    └─ migration.sql
+  └─ 20261129194625_agregar_modo_transaccion_pago/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+PASS test/integracion/accesos-espacios.integracion-spec.ts
+PASS test/integracion/base-pruebas.integracion-spec.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       12 passed, 12 total
+Snapshots:   0 total
+Time:        2.303 s
+Ran all test suites.

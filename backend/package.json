@@ -1,6 +1,6 @@
 {
   "name": "parqueadero-lpr-backend",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "description": "API del MVP de parqueadero con reconocimiento de placas",
   "author": "",
   "private": true,

@@ -1,0 +1,80 @@
+npm notice run parqueadero-lpr-backend@1.0.0 test:unit
+npm notice run jest --testPathIgnorePatterns "integration\.spec\.ts$" "prisma-tarifa\.repository\.spec\.ts$" "prisma-salida\.repositorio\.spec\.ts$"
+PASS src/application/espacios/espacios.use-cases.spec.ts
+PASS src/application/accesos/registrar-ingreso.use-case.spec.ts
+PASS src/infrastructure/repositories/prisma-transaccion-pago.repository.spec.ts
+[Nest] 667953  - 29/11/2026, 10:25:46 p. m.   ERROR [VerificarCambioDiaService] Error verificando cobros de la permanencia permanencia-1
+Error: Error de prueba
+    at Object.<anonymous> (/home/lufex32/Escritorio/parqueadero-lpr/backend/src/application/accesos/verificar-cambio-dia.service.spec.ts:105:30)
+    at Promise.finally.completed (/home/lufex32/Escritorio/parqueadero-lpr/backend/node_modules/jest-circus/build/jestAdapterInit.js:1834:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/home/lufex32/Escritorio/parqueadero-lpr/backend/node_modules/jest-circus/build/jestAdapterInit.js:1774:10)
+    at _callCircusTest (/home/lufex32/Escritorio/parqueadero-lpr/backend/node_modules/jest-circus/build/jestAdapterInit.js:1167:40)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at _runTestInContext (/home/lufex32/Escritorio/parqueadero-lpr/backend/node_modules/jest-circus/build/jestAdapterInit.js:1103:3)
+    at runTestWithContext (/home/lufex32/Escritorio/parqueadero-lpr/backend/node_modules/jest-circus/build/jestAdapterInit.js:996:5)
+    at _runTestsForDescribeBlockOnce (/home/lufex32/Escritorio/parqueadero-lpr/backend/node_modules/jest-circus/build/jestAdapterInit.js:1008:11)
+    at _runTestsForDescribeBlock (/home/lufex32/Escritorio/parqueadero-lpr/backend/node_modules/jest-circus/build/jestAdapterInit.js:824:5)
+    at _runTestsForDescribeBlockOnce (/home/lufex32/Escritorio/parqueadero-lpr/backend/node_modules/jest-circus/build/jestAdapterInit.js:1003:11)
+    at _runTestsForDescribeBlock (/home/lufex32/Escritorio/parqueadero-lpr/backend/node_modules/jest-circus/build/jestAdapterInit.js:824:5)
+    at run (/home/lufex32/Escritorio/parqueadero-lpr/backend/node_modules/jest-circus/build/jestAdapterInit.js:789:3)
+    at runAndTransformResultsToJestFormat (/home/lufex32/Escritorio/parqueadero-lpr/backend/node_modules/jest-circus/build/jestAdapterInit.js:2300:21)
+    at jestAdapter (/home/lufex32/Escritorio/parqueadero-lpr/backend/node_modules/jest-circus/build/runner.js:111:19)
+    at runTestInternal (/home/lufex32/Escritorio/parqueadero-lpr/backend/node_modules/jest-runner/build/testWorker.js:247:16)
+    at runTest (/home/lufex32/Escritorio/parqueadero-lpr/backend/node_modules/jest-runner/build/testWorker.js:315:7)
+    at Object.worker (/home/lufex32/Escritorio/parqueadero-lpr/backend/node_modules/jest-runner/build/testWorker.js:479:12)
+PASS src/application/accesos/verificar-cambio-dia.service.spec.ts
+[Nest] 667953  - 29/11/2026, 10:25:46 p. m.     LOG [VerificarCambioDiaService] Cambio de día: 1 permanencias verificadas, 0 errores
+[Nest] 667953  - 29/11/2026, 10:25:46 p. m.     LOG [VerificarCambioDiaService] Cambio de día: 1 permanencias verificadas, 1 errores
+[Nest] 667953  - 29/11/2026, 10:25:46 p. m.     LOG [VerificarCambioDiaService] Cambio de día: 1 permanencias verificadas, 0 errores
+PASS src/presentation/http/controllers/health.controller.spec.ts
+PASS src/infrastructure/tiempo-real/socket-io-notificador-accesos.spec.ts
+[Nest] 667946  - 29/11/2026, 10:25:47 p. m.    WARN [SocketIoNotificadorAccesos] No se pudo emitir la ocupación: Error: sin base de datos
+PASS src/application/tarifas/tarifas.service.spec.ts
+PASS src/application/pagos/iniciar-pago-digital.use-case.spec.ts
+PASS src/application/pagos/confirmar-pago-mock.use-case.spec.ts
+PASS src/infrastructure/pagos/wompi.adapter.spec.ts
+PASS src/application/accesos/registrar-salida.use-case.spec.ts
+PASS src/infrastructure/repositories/prisma-transaccion-pago-consulta.repository.spec.ts
+PASS src/application/detecciones/registrar-deteccion.use-case.spec.ts
+PASS src/infrastructure/pagos/firma-checkout-mock.service.spec.ts
+PASS src/application/auth/iniciar-sesion.use-case.spec.ts
+PASS src/application/pagos/consultar-pago-digital.use-case.spec.ts
+PASS src/infrastructure/pagos/wompi-mock.adapter.spec.ts
+PASS src/application/vehiculos/vehiculos.use-cases.spec.ts
+PASS src/infrastructure/repositories/prisma-pago.repository.spec.ts
+PASS src/presentation/http/auditoria/auditoria.interceptor.spec.ts
+PASS src/application/alertas/alertas.use-cases.spec.ts
+[Nest] 667953  - 29/11/2026, 10:25:48 p. m.    WARN [AuditoriaInterceptor] No se pudo auditar: Error: sin base de datos
+PASS src/application/espacios/cupos.use-cases.spec.ts
+PASS src/application/eventos/listar-historial-eventos.use-case.spec.ts
+PASS src/domain/cobros/estrategias/cobro-strategies.spec.ts
+PASS src/application/cobros/calcular-cobro.service.spec.ts
+PASS src/application/detecciones/validar-deteccion.use-case.spec.ts
+PASS src/application/espacios/ajustar-cupo.use-case.spec.ts
+PASS src/infrastructure/lectores/simulador-lector-placas.spec.ts
+PASS src/application/auditoria/listar-auditoria.use-case.spec.ts
+PASS src/application/usuarios/gestion-usuarios.service.spec.ts
+PASS src/application/eventos/listar-eventos-recientes.use-case.spec.ts
+PASS src/domain/espacios/cupos.spec.ts
+PASS src/infrastructure/pagos/pasarela-pago.factory.spec.ts
+PASS src/application/pases/consultar-pase-vigente.use-case.spec.ts
+PASS src/domain/vehiculos/placa.spec.ts
+PASS src/application/pagos/registrar-pago-efectivo.use-case.spec.ts
+PASS src/domain/espacios/espacio.spec.ts
+PASS src/application/pagos/confirmacion-pago.rules.spec.ts
+PASS src/application/auditoria/proteger-datos-auditoria.spec.ts
+PASS src/domain/tiempo/reglas-horario.spec.ts
+PASS src/domain/tiempo/dias-operativos-transcurridos.spec.ts
+PASS src/domain/detecciones/deteccion.spec.ts
+PASS src/domain/alertas/alerta.spec.ts
+PASS src/domain/tarifas/tarifa.rules.spec.ts
+PASS src/domain/detecciones/validacion.spec.ts
+PASS src/domain/vehiculos/estado-vehiculo.spec.ts
+PASS src/domain/eventos/evento-reciente.spec.ts
+
+Test Suites: 47 passed, 47 total
+Tests:       537 passed, 537 total
+Snapshots:   0 total
+Time:        5.305 s, estimated 7 s
+Ran all test suites.
